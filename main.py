@@ -13,7 +13,7 @@ def detectar_faces_marcadas(imagem: np.ndarray) -> np.ndarray:
     Retorna a imagem com as marcações.
     """
     if imagem is None or not isinstance(imagem, np.ndarray):
-        raise ValueError("A imagem fornecida deve ser um np.ndarray válido.")
+        raise ValueError("Image empty error.")
 
     imagem_rgb: np.ndarray = cv2.cvtColor(imagem, cv2.COLOR_BGR2RGB)
 
@@ -32,7 +32,7 @@ def recortar_faces(imagem: np.ndarray) -> list[np.ndarray]:
     Detecta faces e retorna uma lista com cada face recortada.
     """
     if imagem is None or not isinstance(imagem, np.ndarray):
-        raise ValueError("A imagem fornecida deve ser um np.ndarray válido.")
+        raise ValueError("Image empty error.")
 
     imagem_rgb: np.ndarray = cv2.cvtColor(imagem, cv2.COLOR_BGR2RGB)
     faces = []
@@ -61,7 +61,6 @@ def recortar_faces(imagem: np.ndarray) -> list[np.ndarray]:
     return faces
 
 
-# --- Configuração do Streamlit ---
 st.set_page_config(
     page_title="Face detection and cut",
     page_icon="📝",
@@ -72,21 +71,19 @@ st.set_page_config(
 st.title("AI Image detection and cut 🤖✍️")
 st.subheader("Upload Your Images")
 
-uploaded_file = st.file_uploader("Escolha uma imagem", type=["jpg", "jpeg", "png"])
+uploaded_file = st.file_uploader("Select images", type=["jpg", "jpeg", "png"])
 
 if uploaded_file is not None:
     file_bytes = np.asarray(bytearray(uploaded_file.read()), dtype=np.uint8)
     imagem = cv2.imdecode(file_bytes, 1)
 
-    # Imagem com marcações
     imagem_faces = detectar_faces_marcadas(imagem.copy())
-    st.image(cv2.cvtColor(imagem_faces, cv2.COLOR_BGR2RGB), caption="Imagem com marcações", channels="RGB")
+    st.image(cv2.cvtColor(imagem_faces, cv2.COLOR_BGR2RGB), caption="Imagem with box", channels="RGB")
 
-    # Faces recortadas
     faces = recortar_faces(imagem)
     if faces:
-        st.subheader("Faces recortadas")
+        st.subheader("Cut faces")
         for i, face in enumerate(faces):
             st.image(cv2.cvtColor(face, cv2.COLOR_BGR2RGB), caption=f"Face {i+1}", channels="RGB")
     else:
-        st.warning("Nenhuma face detectada!")
+        st.warning("No face detected!")
